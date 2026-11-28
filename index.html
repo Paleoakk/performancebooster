@@ -84,7 +84,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bg-grid, .bg-glow { animation: none; }
+      .bg-grid, .bg-glow, .floating-download { animation: none; }
       .reveal { opacity: 1 !important; transform: none !important; }
     }
 
@@ -93,7 +93,7 @@
       z-index: 1;
       max-width: 1060px;
       margin: 0 auto;
-      padding: 20px 20px 64px;
+      padding: 20px 20px 72px;
     }
 
     /* Top Network Bar */
@@ -215,6 +215,96 @@
     .btn-compact:active {
       --ty: 2px;
       box-shadow: 0 1px 0 #290d54;
+    }
+
+    /* Floating Right-Side Glowing Download Button */
+    .floating-download {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      z-index: 30;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(243, 232, 255, 0.55);
+      background: linear-gradient(180deg, #b066ff 0%, #7e22ce 60%, #4c1d95 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transform: translateY(-50%) perspective(650px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      box-shadow:
+        0 5px 0 #290d54,
+        0 0 24px rgba(168, 85, 247, 0.72),
+        0 0 44px rgba(147, 51, 234, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      animation: floatGlowPulse 2.6s ease-in-out infinite;
+      transition: transform 0.14s ease-out, box-shadow 0.14s ease-out, filter 0.14s ease-out;
+    }
+
+    .floating-download small {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #f3e8ff;
+      opacity: 0.92;
+    }
+
+    .floating-download:hover {
+      filter: brightness(1.1);
+      transform: translateY(calc(-50% - 3px)) perspective(650px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      box-shadow:
+        0 7px 0 #290d54,
+        0 0 32px rgba(192, 132, 252, 0.92),
+        0 0 58px rgba(147, 51, 234, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .floating-download:active {
+      transform: translateY(calc(-50% + 4px)) perspective(650px) rotateX(0deg) rotateY(0deg);
+      box-shadow:
+        0 1px 0 #290d54,
+        0 0 18px rgba(168, 85, 247, 0.65),
+        inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    @keyframes floatGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 5px 0 #290d54,
+          0 0 20px rgba(168, 85, 247, 0.62),
+          0 0 38px rgba(147, 51, 234, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      }
+      50% {
+        box-shadow:
+          0 5px 0 #290d54,
+          0 0 30px rgba(216, 180, 254, 0.9),
+          0 0 54px rgba(168, 85, 247, 0.56),
+          inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .floating-download {
+        top: auto;
+        bottom: 16px;
+        right: 16px;
+        flex-direction: row;
+        gap: 8px;
+        padding: 11px 16px;
+        transform: perspective(650px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      }
+      .floating-download:hover {
+        transform: translateY(-2px) perspective(650px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      }
+      .floating-download:active {
+        transform: translateY(3px) perspective(650px) rotateX(0deg) rotateY(0deg);
+      }
     }
 
     /* Hero */
@@ -420,6 +510,18 @@
     <div class="bg-glow"></div>
   </div>
 
+  <!-- Fixed Right-Side Glowing Download Button -->
+  <a
+    class="floating-download"
+    href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Download Now setupbooster.exe for Windows"
+  >
+    <span>⬇ Download Now</span>
+    <small>setupbooster.exe</small>
+  </a>
+
   <div class="wrap">
     <!-- Network & Ping Bar -->
     <header class="net-bar">
@@ -566,7 +668,7 @@
   </div>
 
   <script>
-    document.querySelectorAll(".btn-3d").forEach((btn) => {
+    document.querySelectorAll(".btn-3d, .floating-download").forEach((btn) => {
       btn.addEventListener("mousemove", (e) => {
         const rect = btn.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
