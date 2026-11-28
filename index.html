@@ -353,6 +353,23 @@
       align-items: center;
     }
 
+    .click-counter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 12px;
+      background: rgba(29, 17, 54, 0.92);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .click-counter-box strong {
+      color: var(--accent-ok);
+      font-size: 1rem;
+    }
+
     .hero-note {
       margin-top: 16px;
       font-size: 0.85rem;
@@ -512,7 +529,7 @@
 
   <!-- Fixed Right-Side Glowing Download Button -->
   <a
-    class="floating-download"
+    class="floating-download download-trigger"
     href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file"
     target="_blank"
     rel="noopener noreferrer"
@@ -536,6 +553,10 @@
           <strong id="net-ping">-- ms</strong>
         </span>
         <span class="net-chip">
+          <span>Download Clicks:</span>
+          <strong id="download-count-bar">0</strong>
+        </span>
+        <span class="net-chip">
           <span>Status:</span>
           <strong id="net-state" style="color: var(--accent-ok);">Ready</strong>
         </span>
@@ -552,15 +573,19 @@
         activity in real time, and review Before vs. After results after every boost.
       </p>
       <div class="cta-row">
-        <a class="btn-3d" href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file" target="_blank" rel="noopener noreferrer">
+        <a class="btn-3d download-trigger" href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file" target="_blank" rel="noopener noreferrer">
           Download for Windows
         </a>
         <a class="btn-3d btn-secondary" href="#features">
           View Features
         </a>
+        <div class="click-counter-box">
+          <span>Download Clicks:</span>
+          <strong id="download-count-hero">0</strong>
+        </div>
       </div>
       <p class="hero-note">
-        Hosted on MediaFire • Includes Privacy Policy review, optional Desktop shortcut, and auto-launch toggle during setup.
+        Counter increases per download button click • Hosted on MediaFire • Includes Privacy Policy review, optional Desktop shortcut, and auto-launch toggle.
       </p>
     </section>
 
@@ -661,7 +686,7 @@
         <h3>Credits — Made By Leader (! Leader)</h3>
         <p>PerformanceBoost &amp; SetupBooster • Built for Windows gaming performance and clarity.</p>
       </div>
-      <a class="btn-3d btn-compact" href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file" target="_blank" rel="noopener noreferrer">
+      <a class="btn-3d btn-compact download-trigger" href="https://www.mediafire.com/file/ojgdyg2je83tnwb/setupbooster.exe/file" target="_blank" rel="noopener noreferrer">
         Download setupbooster.exe
       </a>
     </footer>
@@ -694,6 +719,57 @@
       { threshold: 0.12 }
     );
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Increments whenever any .download-trigger button is clicked
+    const COUNTER_BUCKET = "leader-performanceboost-setupbooster";
+    const COUNTER_KEY = "download-clicks";
+    const LOCAL_STORAGE_KEY = "pb_setupbooster_download_clicks";
+
+    function renderDownloadCount(val) {
+      if (typeof val !== "number" || Number.isNaN(val)) return;
+      const formatted = val.toLocaleString();
+      const barEl = document.getElementById("download-count-bar");
+      const heroEl = document.getElementById("download-count-hero");
+      if (barEl) barEl.textContent = formatted;
+      if (heroEl) heroEl.textContent = formatted;
+    }
+
+    async function loadDownloadCount() {
+      const localCount = Number(localStorage.getItem(LOCAL_STORAGE_KEY) || "0");
+      renderDownloadCount(localCount);
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_BUCKET}/${COUNTER_KEY}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === "number") {
+            renderDownloadCount(Math.max(data.count, localCount));
+          }
+        }
+      } catch (_) {
+        // Offline or file:// preview uses localStorage fallback
+      }
+    }
+
+    async function recordDownloadClick() {
+      const nextLocal = Number(localStorage.getItem(LOCAL_STORAGE_KEY) || "0") + 1;
+      localStorage.setItem(LOCAL_STORAGE_KEY, String(nextLocal));
+      renderDownloadCount(nextLocal);
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_BUCKET}/${COUNTER_KEY}/up`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === "number") {
+            renderDownloadCount(data.count);
+          }
+        }
+      } catch (_) {
+        // Do not block the download link if counter network call fails
+      }
+    }
+
+    document.querySelectorAll(".download-trigger").forEach((link) => {
+      link.addEventListener("click", recordDownloadClick);
+    });
 
     function updateAdapterInfo() {
       const el = document.getElementById("net-adapter");
@@ -733,6 +809,7 @@
       }
     }
 
+    loadDownloadCount();
     updateAdapterInfo();
     checkLatency();
     setInterval(checkLatency, 8000);
