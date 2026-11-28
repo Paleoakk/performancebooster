@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PerformanceBoost — Windows Gaming Optimizer | Made By Leader</title>
+  <style>
+    :root {
+      --bg-base: #090512;
+      --bg-surface: rgba(20, 12, 38, 0.84);
+      --bg-card: rgba(29, 17, 54, 0.88);
+      --border-subtle: rgba(192, 132, 252, 0.18);
+      --border-hover: rgba(216, 180, 254, 0.45);
+      --purple-primary: #7e22ce;
+      --purple-bright: #a855f7;
+      --purple-soft: #d8b4fe;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-ok: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background Layer */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 15%, rgba(126, 34, 206, 0.24), transparent 45%),
+                  radial-gradient(circle at 82% 78%, rgba(88, 28, 135, 0.28), transparent 50%),
+                  linear-gradient(180deg, #090512 0%, #110824 55%, #090512 100%);
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(900px) rotateX(24deg) translateY(0);
+      animation: gridDrift 18s linear infinite;
+    }
+
+    .bg-glow {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+      filter: blur(24px);
+      top: 10%;
+      left: 55%;
+      animation: glowFloat 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 0 96px, 0 96px; }
+    }
+
+    @keyframes glowFloat {
+      0% { transform: translate(-20px, -15px) scale(0.96); }
+      100% { transform: translate(35px, 25px) scale(1.06); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-grid, .bg-glow { animation: none; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Top Network Bar */
+    .net-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      margin-bottom: 28px;
+      font-size: 0.88rem;
+    }
+
+    .net-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .net-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+    }
+
+    .net-chip strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-ok);
+      box-shadow: 0 0 8px var(--accent-ok);
+    }
+
+    /* 3D Interactive Buttons */
+    .btn-3d {
+      --rx: 0deg;
+      --ry: 0deg;
+      --ty: 0px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(233, 213, 255, 0.35);
+      background: linear-gradient(180deg, #9333ea 0%, #6b21a8 65%, #4c1d95 100%);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.98rem;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      box-shadow:
+        0 5px 0 #290d54,
+        0 12px 24px rgba(107, 33, 168, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transform: perspective(650px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty));
+      transition: transform 0.14s ease-out, box-shadow 0.14s ease-out, filter 0.14s ease-out;
+    }
+
+    .btn-3d:hover {
+      --ty: -3px;
+      filter: brightness(1.08);
+      box-shadow:
+        0 8px 0 #290d54,
+        0 18px 30px rgba(147, 51, 234, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-3d:active {
+      --rx: 0deg;
+      --ry: 0deg;
+      --ty: 4px;
+      box-shadow:
+        0 1px 0 #290d54,
+        0 5px 10px rgba(107, 33, 168, 0.3),
+        inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, rgba(59, 7, 100, 0.92) 0%, rgba(30, 14, 61, 0.96) 100%);
+      border-color: var(--border-subtle);
+      box-shadow:
+        0 5px 0 #140729,
+        0 10px 20px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-secondary:hover {
+      box-shadow:
+        0 8px 0 #140729,
+        0 14px 24px rgba(88, 28, 135, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-compact {
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+      box-shadow: 0 3px 0 #290d54, 0 6px 14px rgba(107, 33, 168, 0.32);
+    }
+
+    .btn-compact:hover {
+      --ty: -2px;
+    }
+
+    .btn-compact:active {
+      --ty: 2px;
+      box-shadow: 0 1px 0 #290d54;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 40px 28px;
+      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      margin-bottom: 44px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--purple-soft);
+      background: rgba(147, 51, 234, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 680px;
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .hero-note {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: #a78bfa;
+    }
+
+    /* Sections & Cards */
+    section {
+      margin-bottom: 44px;
+    }
+
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-head p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .panel-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+    }
+
+    .panel-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 7px;
+      color: #ffffff;
+    }
+
+    .panel-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* FPS Benchmarks */
+    .benchmark-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .bench-item {
+      margin-bottom: 18px;
+    }
+
+    .bench-item:last-of-type {
+      margin-bottom: 12px;
+    }
+
+    .bench-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 7px;
+    }
+
+    .bench-top strong {
+      color: #ffffff;
+    }
+
+    .bench-top span {
+      color: var(--accent-ok);
+      font-weight: 600;
+    }
+
+    .track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(10, 5, 22, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.16);
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: var(--w, 50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7e22ce, #c084fc);
+      transition: width 0.8s ease;
+    }
+
+    .disclaimer {
+      font-size: 0.82rem;
+      color: #a78bfa;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer Credits */
+    .footer-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+    }
+
+    .footer-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 3px;
+    }
+
+    .footer-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- Network & Ping Bar -->
+    <header class="net-bar">
+      <div class="net-items">
+        <span class="net-chip">
+          <span class="status-dot"></span>
+          <span>Adapter:</span>
+          <strong id="net-adapter">Checking...</strong>
+        </span>
+        <span class="net-chip">
+          <span>Ping:</span>
+          <strong id="net-ping">-- ms</strong>
+        </span>
+        <span class="net-chip">
+          <span>Status:</span>
+          <strong id="net-state" style="color: var(--accent-ok);">Ready</strong>
+        </span>
+      </div>
+      <button type="button" class="btn-3d btn-compact" onclick="checkLatency()">Test Ping</button>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero reveal visible">
+      <span class="eyebrow">Windows Gaming Utility • setupbooster.exe</span>
+      <h1>PerformanceBoost</h1>
+      <p>
+        Close background memory hogs, keep whitelisted games at High CPU Priority, monitor hardware and network
+        activity in real time, and review Before vs. After results after every boost.
+      </p>
+      <div class="cta-row">
+        <a class="btn-3d" href="setupbooster.exe" download="setupbooster.exe">
+          Download for Windows
+        </a>
+        <a class="btn-3d btn-secondary" href="#features">
+          View Features
+        </a>
+      </div>
+      <p class="hero-note">
+        Includes Privacy Policy review, optional Desktop shortcut, and auto-launch toggle during setup.
+      </p>
+    </section>
+
+    <!-- What the App Does -->
+    <section class="reveal">
+      <div class="section-head">
+        <h2>What the App Does</h2>
+        <p>Focused local system optimization without external telemetry or complicated menus.</p>
+      </div>
+      <div class="cards-grid">
+        <article class="panel-card">
+          <h3>Background Process Cleanup</h3>
+          <p>Terminates non-Windows background processes using 0.1 MB or more of RAM while protecting core system services.</p>
+        </article>
+        <article class="panel-card">
+          <h3>Game Priority Boosting</h3>
+          <p>Keeps whitelisted games and launchers running and elevates them to High CPU Priority for steadier scheduling.</p>
+        </article>
+        <article class="panel-card">
+          <h3>Boost Meter &amp; Diff Cards</h3>
+          <p>Opens the Boost Meter tab with an animated gauge and Before vs. After comparisons for FPS, CPU, and RAM.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="reveal">
+      <div class="section-head">
+        <h2>Features</h2>
+        <p>Everything included in PerformanceBoost and setupbooster.exe.</p>
+      </div>
+      <div class="cards-grid">
+        <article class="panel-card">
+          <h3>Whitelist &amp; Unwhitelist</h3>
+          <p>Manage protected games and background tasks side by side, or add any executable manually.</p>
+        </article>
+        <article class="panel-card">
+          <h3>Task Manager Performance View</h3>
+          <p>Live charts for CPU (per-core), Memory, Disk, Ethernet, Wi-Fi, and GPU telemetry.</p>
+        </article>
+        <article class="panel-card">
+          <h3>Network &amp; Ping Tools</h3>
+          <p>Track latency over time, check active adapters, and flush DNS or reset TCP/IP buffers.</p>
+        </article>
+        <article class="panel-card">
+          <h3>Guided Setup Wizard</h3>
+          <p>Displays safety/privacy terms first and lets users toggle Desktop shortcut and launch-after-install options.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- About FPS & Low-End PC Averages -->
+    <section class="reveal">
+      <div class="section-head">
+        <h2>About FPS &amp; Low-End PC Average Boost</h2>
+        <p>Realistic expectations for frame pacing and average FPS gains on constrained hardware.</p>
+      </div>
+      <div class="benchmark-card">
+        <p style="color: var(--text-secondary); margin-bottom: 18px;">
+          PerformanceBoost cannot replace weak integrated graphics or thermal throttling, but on low-end PCs and
+          laptops (4 GB–8 GB RAM) with heavy background apps open, freeing RAM and prioritizing the active game
+          reduces stutters and improves average FPS—especially in CPU/RAM-heavy titles like Minecraft.
+        </p>
+
+        <div class="bench-item">
+          <div class="bench-top">
+            <strong>Low-End PC (4–8 GB RAM, heavy background apps)</strong>
+            <span>Avg. +8 to +22 FPS</span>
+          </div>
+          <div class="track"><div class="fill" style="--w: 76%;"></div></div>
+        </div>
+
+        <div class="bench-item">
+          <div class="bench-top">
+            <strong>Mid-Range PC (8–16 GB RAM, moderate background load)</strong>
+            <span>Avg. +4 to +12 FPS</span>
+          </div>
+          <div class="track"><div class="fill" style="--w: 54%;"></div></div>
+        </div>
+
+        <div class="bench-item">
+          <div class="bench-top">
+            <strong>Clean / High-FPS System</strong>
+            <span>Avg. +0 to +5 FPS (smoother pacing)</span>
+          </div>
+          <div class="track"><div class="fill" style="--w: 32%;"></div></div>
+        </div>
+
+        <p class="disclaimer">
+          Estimated ranges based on reducing background memory pressure and thread contention; results vary by game and hardware.
+        </p>
+      </div>
+    </section>
+
+    <!-- Credits -->
+    <footer class="footer-card reveal">
+      <div>
+        <h3>Credits — Made By Leader (! Leader)</h3>
+        <p>PerformanceBoost &amp; SetupBooster • Built for Windows gaming performance and clarity.</p>
+      </div>
+      <a class="btn-3d btn-compact" href="setupbooster.exe" download="setupbooster.exe">
+        Download setupbooster.exe
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    // Subtle 3D tilt on hover for .btn-3d elements
+    document.querySelectorAll(".btn-3d").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        btn.style.setProperty("--ry", `${(nx * 14).toFixed(2)}deg`);
+        btn.style.setProperty("--rx", `${(-ny * 12).toFixed(2)}deg`);
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.setProperty("--ry", "0deg");
+        btn.style.setProperty("--rx", "0deg");
+      });
+    });
+
+    // Scroll reveal observer
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // Network bar adapter & ping check
+    function updateAdapterInfo() {
+      const el = document.getElementById("net-adapter");
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && conn.effectiveType) {
+        el.textContent = conn.type
+          ? `${conn.type.toUpperCase()} (${conn.effectiveType.toUpperCase()})`
+          : conn.effectiveType.toUpperCase();
+      } else {
+        el.textContent = navigator.onLine ? "Online" : "Offline";
+      }
+    }
+
+    async function checkLatency() {
+      const pingEl = document.getElementById("net-ping");
+      const stateEl = document.getElementById("net-state");
+      pingEl.textContent = "Testing...";
+      const t0 = performance.now();
+      try {
+        await fetch("https://1.1.1.1/cdn-cgi/trace", { mode: "no-cors", cache: "no-store" });
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        pingEl.textContent = `${ms} ms`;
+        if (ms < 50) {
+          stateEl.textContent = "Low Latency";
+          stateEl.style.color = "#4ade80";
+        } else if (ms < 110) {
+          stateEl.textContent = "Moderate";
+          stateEl.style.color = "#facc15";
+        } else {
+          stateEl.textContent = "High Ping";
+          stateEl.style.color = "#f87171";
+        }
+      } catch (_) {
+        pingEl.textContent = "Unavailable";
+        stateEl.textContent = "Local File";
+        stateEl.style.color = "#cbd5e1";
+      }
+    }
+
+    updateAdapterInfo();
+    checkLatency();
+    setInterval(checkLatency, 8000);
+  </script>
+</body>
+</html>
